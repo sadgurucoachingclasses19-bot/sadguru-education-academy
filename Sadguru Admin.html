@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sadguru Admin</title>
+<style>
+:root{--bg:#0B0B0B;--ink:#F2F2F2;--mut:#A8A8A8;--lime:#B6FF1A;--card:#161616;--line:#2A2A2A;--bad:#FF6B6B;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:16px}
+h1,h2{font-family:Georgia,serif;margin:0 0 12px}
+h1{font-size:30px}h2{font-size:24px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#0F0F0F;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:4px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:10px}
+button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px}
+.p{background:var(--lime);color:#111;border:0;font-weight:700}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button.on{background:var(--lime);color:#111;border:0;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.s{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.s:last-child{border:0}
+.m{color:var(--mut);font-size:15px}
+.ck{display:inline-flex;gap:6px;align-items:center;font-weight:400;margin:0 12px 0 0}
+.ck input{width:auto;margin:0}
+.b.on{color:#111;border:0;font-weight:700}
+.b.P.on{background:var(--lime)}.b.A.on{background:var(--bad)}.b.L.on{background:#FFC857}
+a{color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="w" id="lock"><div class="c"><h1>Sadguru Admin</h1><p class="m" id="lm"></p>
+<label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+<button class="p" id="go" type="button">Continue</button><p id="le" style="color:var(--bad)"></p></div></div>
+
+<div class="w" id="app" hidden>
+<div class="row" style="justify-content:space-between"><h1>Sadguru Admin</h1><button id="out" type="button">Log out</button></div>
+<div class="tabs" id="tb"><button data-t="st" class="on" type="button">Students</button><button data-t="at" type="button">Attendance</button><button data-t="bk" type="button">Backup</button></div>
+
+<div id="st">
+<div class="c"><h2 id="ft">Add student</h2>
+<div class="g"><label>Name<input id="n"></label><label>Class<input id="c" value="10th"></label><label>Student mobile<input id="sp" type="tel"></label><label>Parent mobile<input id="pp" type="tel"></label></div>
+<div class="row"><button class="p" id="sv" type="button">Add student</button><button id="cn" type="button" hidden>Cancel</button></div>
+<p id="se" style="color:var(--bad)"></p></div>
+<div class="c"><label>Search<input id="q" placeholder="Name, class or mobile"></label><div id="sl"></div></div>
+</div>
+
+<div id="at" hidden><div class="c"><label>Date<input id="d" type="date"></label><p class="m" id="as"></p><div id="al"></div></div></div>
+
+<div id="bk" hidden><div class="c"><h2>Backup</h2>
+<p class="m">Your records are saved only on this device. Press “Show backup”, copy the text and keep it safe, for example by sending it to yourself on WhatsApp. To restore on another device, paste it here and press the lime button.</p>
+<textarea id="bt" rows="8"></textarea>
+<div class="row" style="margin-top:10px"><button id="bs" type="button">Show backup</button><button class="p" id="br" type="button">Replace all data with this text</button></div>
+<p id="bm" class="m"></p></div></div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},D={students:[],att:{}},EID=null,PEND=null,PK='sea-admin-pw',DK='sea-admin-data';
+var F=[['Apr',15000],['Jun',10000],['Aug',5000]];
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function R(n){return '\u20b9'+n.toLocaleString('en-IN')}
+function load(){try{var x=JSON.parse(localStorage.getItem(DK));if(x&&Array.isArray(x.students)&&x.att)D=x}catch(e){}}
+function save(){try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){$('se').textContent='Could not save on this device.'}}
+async function hs(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sea:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+var stored=null;try{stored=localStorage.getItem(PK)}catch(e){}
+$('lm').textContent=stored?'Enter your password.':'First time: create a password you will remember.';
+$('go').onclick=async function(){var p=$('pw').value;if(p.length<4){$('le').textContent='Use at least 4 characters.';return}
+ try{var h=await hs(p);if(!stored){localStorage.setItem(PK,h)}else if(h!==stored){$('le').textContent='Wrong password.';return}}
+ catch(e){$('le').textContent='This browser could not check the password.';return}
+ $('pw').value='';$('le').textContent='';$('lock').hidden=true;$('app').hidden=false;load();render()};
+$('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click()});
+$('out').onclick=function(){$('app').hidden=true;$('lock').hidden=false;try{stored=localStorage.getItem(PK)}catch(e){}$('lm').textContent='Enter your password.'};
+$('tb').onclick=function(e){var t=e.target.getAttribute('data-t');if(!t)return;['st','at','bk'].forEach(function(i){$(i).hidden=i!==t});Array.prototype.forEach.call($('tb').children,function(b){b.className=b===e.target?'on':''});render()};
+
+function pct(s){var t=0,p=0;for(var d in D.att){var v=D.att[d][s.id];if(v){t++;if(v!=='A')p++}}return t?Math.round(p/t*100):null}
+function render(){PEND=null;var q=$('q').value.toLowerCase(),h='';
+ D.students.filter(function(s){return (s.n+' '+s.c+' '+s.sp+' '+s.pp).toLowerCase().indexOf(q)>-1}).forEach(function(s){
+  var paid=0,c='';F.forEach(function(f,i){if(s.f[i])paid+=f[1];c+='<label class="ck"><input type="checkbox" data-pay="'+s.id+'" data-i="'+i+'"'+(s.f[i]?' checked':'')+'>'+f[0]+'</label>'});
+  var p=pct(s);
+  h+='<div class="s"><div><b>'+esc(s.n)+'</b> <span class="m">'+esc(s.c)+(p===null?'':' \u00b7 Attendance '+p+'%')+'</span><br><span class="m">Student '+esc(s.sp||'-')+' \u00b7 Parent '+esc(s.pp||'-')+'</span><br>'+c+'<span class="m">Pending '+R(30000-paid)+'</span></div><div class="row"><button data-ed="'+s.id+'" type="button">Edit</button><button data-del="'+s.id+'" type="button">Delete</button></div></div>'});
+ $('sl').innerHTML=h||'<p class="m">No students yet.</p>';arend()}
+function reset(){EID=null;$('n').value='';$('c').value='10th';$('sp').value='';$('pp').value='';$('ft').textContent='Add student';$('sv').textContent='Add student';$('cn').hidden=true;$('se').textContent=''}
+$('sv').onclick=function(){var n=$('n').value.trim();if(!n){$('se').textContent='Enter the student’s name.';return}
+ if(EID){D.students.forEach(function(s){if(s.id===EID){s.n=n;s.c=$('c').value.trim();s.sp=$('sp').value.trim();s.pp=$('pp').value.trim()}})}
+ else{D.students.push({id:''+Date.now(),n:n,c:$('c').value.trim(),sp:$('sp').value.trim(),pp:$('pp').value.trim(),f:[false,false,false]})}
+ save();reset();render()};
+$('cn').onclick=reset;$('q').addEventListener('input',render);
+$('sl').addEventListener('click',function(e){var ed=e.target.getAttribute('data-ed'),dl=e.target.getAttribute('data-del');
+ if(ed){D.students.forEach(function(s){if(s.id===ed){EID=ed;$('n').value=s.n;$('c').value=s.c;$('sp').value=s.sp;$('pp').value=s.pp}});$('ft').textContent='Edit student';$('sv').textContent='Save changes';$('cn').hidden=false;window.scrollTo(0,0)}
+ if(dl){if(PEND===dl){D.students=D.students.filter(function(s){return s.id!==dl});for(var d in D.att)delete D.att[d][dl];save();render()}else{PEND=dl;e.target.textContent='Tap again to delete'}}});
+$('sl').addEventListener('change',function(e){var id=e.target.getAttribute('data-pay');if(!id)return;D.students.forEach(function(s){if(s.id===id)s.f[+e.target.getAttribute('data-i')]=e.target.checked});save();render()});
+
+$('d').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('d').addEventListener('change',arend);
+function arend(){var d=$('d').value,day=D.att[d]||{},h='',P=0,A=0,L=0;
+ D.students.forEach(function(s){var v=day[s.id];if(v==='P')P++;if(v==='A')A++;if(v==='L')L++;var wa='';
+  if(v==='A'&&s.pp){var t='Dear parent, '+s.n+' was absent from Sadguru Education Academy on '+d+'.';wa=' <a href="https://wa.me/91'+esc(s.pp.replace(/\D/g,'').slice(-10))+'?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener">Tell parent</a>'}
+  h+='<div class="s"><span>'+esc(s.n)+' <span class="m">'+esc(s.c)+'</span>'+wa+'</span><span class="row">'+[['P','Present'],['A','Absent'],['L','Late']].map(function(x){return '<button type="button" class="b '+x[0]+(v===x[0]?' on':'')+'" data-at="'+s.id+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</span></div>'});
+ $('al').innerHTML=h||'<p class="m">Add students first.</p>';
+ $('as').textContent='Present '+P+' \u00b7 Absent '+A+' \u00b7 Late '+L+' \u00b7 Not marked '+(D.students.length-P-A-L)}
+$('al').addEventListener('click',function(e){var id=e.target.getAttribute('data-at');if(!id)return;var d=$('d').value,v=e.target.getAttribute('data-v');
+ D.att[d]=D.att[d]||{};if(D.att[d][id]===v)delete D.att[d][id];else D.att[d][id]=v;save();render()});
+
+$('bs').onclick=function(){$('bt').value=JSON.stringify(D);$('bm').textContent='Copy all the text above and keep it safe.'};
+$('br').onclick=function(){try{var x=JSON.parse($('bt').value);if(!x||!Array.isArray(x.students)||typeof x.att!=='object')throw 0;D=x;save();render();$('bm').textContent='Restored '+D.students.length+' students.'}catch(e){$('bm').textContent='That text is not a valid backup. Nothing was changed.'}};
+})();
+</script>
+</body>
+</html>
