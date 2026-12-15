@@ -5,6 +5,7 @@ const formStatus = document.querySelector("#form-status");
 const classLevel = document.querySelector("#class-level");
 const streamField = document.querySelector("#stream-field");
 const streamSelect = document.querySelector("#stream");
+const inquiryStorageKey = "sadguru-admission-inquiries";
 
 document.querySelector("#current-year").textContent = new Date().getFullYear();
 
@@ -55,8 +56,35 @@ inquiryForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!inquiryForm.reportValidity()) return;
 
-  formStatus.textContent =
-    "This preview isn’t connected, so your details were not sent or saved. The academy needs to connect an admissions destination before launch.";
+  const inquiries = (() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(inquiryStorageKey) || "[]");
+      return Array.isArray(stored) ? stored : [];
+    } catch {
+      return [];
+    }
+  })();
+
+  const inquiry = {
+    id: `INQ-${String(Date.now()).slice(-8)}`,
+    createdAt: new Date().toISOString(),
+    studentName: inquiryForm.elements.studentName.value.trim(),
+    branch: inquiryForm.elements.branch.value,
+    classLevel: inquiryForm.elements.classLevel.value,
+    board: inquiryForm.elements.board.value,
+    medium: inquiryForm.elements.medium.value,
+    academicYear: inquiryForm.elements.academicYear.value,
+    stream: inquiryForm.elements.stream.value,
+    program: inquiryForm.elements.program.value,
+    guardianContact: inquiryForm.elements.guardianContact.value.trim(),
+    question: inquiryForm.elements.question.value.trim(),
+  };
+
+  inquiries.unshift(inquiry);
+  localStorage.setItem(inquiryStorageKey, JSON.stringify(inquiries.slice(0, 500)));
+  inquiryForm.reset();
+  updateStreamField();
+  formStatus.textContent = `Thank you. Your enquiry ${inquiry.id} was saved on this device.`;
 });
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

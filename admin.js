@@ -66,6 +66,36 @@ const accountList = document.querySelector("#assistant-account-list");
 const auditBody = document.querySelector("#assistant-audit-body");
 const demoAccountsKey = "sadguru-demo-assistant-accounts";
 const demoAuditKey = "sadguru-demo-assistant-audit";
+const inquiryKey = "sadguru-admission-inquiries";
+
+function renderInquiries() {
+  const inquiryBody = document.querySelector("#inquiry-body");
+  const inquiries = readDemoRecords(inquiryKey);
+
+  if (!inquiries.length) {
+    inquiryBody.innerHTML = '<tr><td colspan="5">No enquiries submitted yet.</td></tr>';
+    return;
+  }
+
+  inquiryBody.replaceChildren(
+    ...inquiries.map((inquiry) => {
+      const row = document.createElement("tr");
+      const values = [
+        new Date(inquiry.createdAt).toLocaleString(),
+        inquiry.id,
+        `${inquiry.studentName} · ${inquiry.branch}`,
+        `${inquiry.classLevel}${inquiry.stream ? ` · ${inquiry.stream}` : ""} · ${inquiry.program}`,
+        `${inquiry.guardianContact}${inquiry.question ? ` · ${inquiry.question}` : ""}`,
+      ];
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      }
+      return row;
+    }),
+  );
+}
 
 function readDemoRecords(key) {
   try {
@@ -245,6 +275,7 @@ mediumFilter.addEventListener("change", announceScope);
 renderRole("admin");
 renderAssistantAccounts();
 renderDemoAudit();
+renderInquiries();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("./service-worker.js").catch((error) => {
