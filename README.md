@@ -56,3 +56,13 @@ Run `supabase/004_advanced_features.sql` after the earlier files. **Run it befor
 Covered in the database: admission CRM (enquiries, follow-ups, history, duplicate-mobile view, one-call conversion to a student), academic alerts, teacher leave and substitutes (blocks clashes, leave and wrong subject), parent communication and meetings, fee adjustments, refunds and receipt cancellation (two different people must approve a refund), promotion and branch-transfer history, classroom capacity, calendar, workflow rules, message logs with duplicate prevention, consent, settings, and an audit log nobody can edit or delete.
 
 Not built yet: every screen, the automatic reminders, WhatsApp sending, Excel/PDF exports, the branch comparison dashboard, and automated tests.
+
+## Public website preview
+
+The public academy website and interactive dashboard prototype are published at:
+
+- Website: https://sadgurucoachingclasses19-bot.github.io/sadguru-education-academy/
+- Admin preview: https://sadgurucoachingclasses19-bot.github.io/sadguru-education-academy/admin.html
+- Assistant preview: https://sadgurucoachingclasses19-bot.github.io/sadguru-education-academy/assistant.html
+
+These are static previews. They do not authenticate users or connect to Supabase, and all sample dashboard changes stay in the local browser. Do not enter real student information. The existing `Sadguru Admin.html` prototype remains available separately.
