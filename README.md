@@ -66,3 +66,17 @@ The public academy website and interactive dashboard prototype are published at:
 - Assistant preview: https://sadgurucoachingclasses19-bot.github.io/sadguru-education-academy/assistant.html
 
 These are static previews. They do not authenticate users or connect to Supabase, and all sample dashboard changes stay in the local browser. Do not enter real student information. The existing `Sadguru Admin.html` prototype remains available separately.
+
+### Connect admissions enquiries to Google Sheets
+
+The public website can send admissions enquiries to a private Google Sheet through Google Apps Script:
+
+1. Create a Google Sheet and open **Extensions > Apps Script**.
+2. Replace the editor contents with `google-apps-script/Code.gs`, save, select `setup`, and click **Run**. Approve access to the sheet. This creates the `Enquiries` tab.
+3. In Apps Script, choose **Deploy > New deployment > Web app**. Set **Execute as** to your account and **Who has access** to **Anyone**, then deploy and authorize it.
+4. Copy the web app URL ending in `/exec`. In `app.js`, set `inquiryEndpoint` to that URL, then publish the updated site.
+5. Keep the spreadsheet private and share it only with academy staff who should see parent/student contact details.
+
+The web app URL is public in the website source, so anyone can submit to it. The script validates fields and prevents duplicate enquiry IDs, but it does not provide user authentication. Until the endpoint is configured, the form only saves a local browser copy and does not send enquiries to the academy.
+
+The browser uses a no-CORS request to submit to Apps Script, so it cannot read the server's response. Verify the first test enquiry in the spreadsheet after setup.

@@ -6,6 +6,7 @@ const classLevel = document.querySelector("#class-level");
 const streamField = document.querySelector("#stream-field");
 const streamSelect = document.querySelector("#stream");
 const inquiryStorageKey = "sadguru-admission-inquiries";
+const inquiryEndpoint = "";
 
 document.querySelector("#current-year").textContent = new Date().getFullYear();
 
@@ -52,7 +53,7 @@ function updateStreamField() {
 
 classLevel.addEventListener("change", updateStreamField);
 
-inquiryForm.addEventListener("submit", (event) => {
+inquiryForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!inquiryForm.reportValidity()) return;
 
@@ -82,9 +83,29 @@ inquiryForm.addEventListener("submit", (event) => {
 
   inquiries.unshift(inquiry);
   localStorage.setItem(inquiryStorageKey, JSON.stringify(inquiries.slice(0, 500)));
-  inquiryForm.reset();
-  updateStreamField();
-  formStatus.textContent = `Thank you. Your enquiry ${inquiry.id} was saved on this device.`;
+
+  if (!inquiryEndpoint) {
+    formStatus.textContent =
+      `Enquiry ${inquiry.id} is saved only on this device. Online delivery is not configured yet.`;
+    return;
+  }
+
+  try {
+    await fetch(inquiryEndpoint, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(inquiry),
+    });
+    inquiryForm.reset();
+    updateStreamField();
+    formStatus.textContent =
+      `Your enquiry ${inquiry.id} was sent. A copy is also saved on this device.`;
+  } catch (error) {
+    console.error("Admissions enquiry delivery failed:", error);
+    formStatus.textContent =
+      `Your enquiry ${inquiry.id} is saved on this device, but could not be sent. Please try again or contact the academy directly.`;
+  }
 });
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
