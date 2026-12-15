@@ -1,4 +1,4 @@
-const CACHE_NAME = "sadguru-academy-v2";
+const CACHE_NAME = "sadguru-academy-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
